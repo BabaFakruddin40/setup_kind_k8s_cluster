@@ -1,0 +1,33 @@
+# --- Kubernetes / kind Specific ---
+# Exclude local kubeconfig files generated for the cluster
+.kubeconfig
+kubeconfig.yaml
+kind-config-*.yaml
+
+# Exclude sensitive data and secrets
+secrets/*.yaml
+!secrets/template.yaml
+*.pem
+*.key
+
+# --- Cluster State & Logs ---
+# Temporary logs from kind or kubectl
+*.log
+kind-logs/
+
+# --- Tools & Environment ---
+# Environment variables (often contain cluster secrets or local paths)
+.env
+.env.local
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Optional: Binaries ---
+# If you download kind or kubectl locally into the project folder
+bin/
+kind
+kubectl
