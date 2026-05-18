@@ -1,0 +1,154 @@
+#Configuring K8sGPT with Ollama : https://k8sgpt.ai/docs/tutorials/ollama
+
+
+#Benefits of Using Ollama:
+100% data privacy - no data leaves your infrastructure
+Works in air-gapped environments
+No API costs or rate limits
+Low latency (local inference)
+Easy model switching and experimentation
+
+# Set up Ollama and Pull your Model
+First, ensure Ollama is running and has a highly capable model pulled. For Claude-like reasoning and compatibility, models like Qwen2.5 (which Anthropic explicitly integrates with for Claude tools) or Llama3 are highly recommended for DevOps tasks.
+
+#Install Ollama 
+
+```bash
+curl -sSL https://ollama.com/install.sh | sh
+Start the Ollama service (ensuring it listens externally if K8s needs to talk to it):
+```
+```bash
+OLLAMA_HOST=0.0.0.0 ollama start
+Pull your preferred model (e.g., qwen2.5 or llama3):
+```
+```bash
+ollama pull qwen2.5
+```
+# Configure the K8sGPT CLI (Local Method)
+If you are running K8sGPT locally on your machine to analyze a remote or local cluster, you will connect K8sGPT to Ollama using K8sGPT's localai or openai backend provider (since Ollama features built-in OpenAI API compatibility).
+
+#Install the K8sGPT CLI:
+
+```bash
+brew install k8sgpt
+# Or for Linux:
+# curl -LO https://github.com/k8sgpt-ai/k8sgpt/releases/download/v0.4.32/k8sgpt_amd64.deb && sudo dpkg -i k8sgpt_amd64.deb
+```
+
+#Authenticate K8sGPT with Ollama:
+We will tell K8sGPT to treat Ollama as a localai provider. Point the base URL to Ollama's port (11434/v1).
+
+```bash
+k8sgpt auth add --backend localai --model qwen2.5 --baseurl http://localhost:11434/v1
+(If prompted for an API key, you can just leave it blank or hit enter.)
+```
+#Set it as your default backend:
+
+```bash
+k8sgpt auth default --provider localai
+
+Test the configuration:
+Break something in your cluster (like deploying a pod with a non-existent image), then run:
+
+bash
+k8sgpt analyze --explain
+```
+#Mocking the OpenAI Backend
+If your version of K8sGPT throws an error with the native option, you can directly override the default openai backend configuration and redirect the baseurl traffic away from OpenAI's servers to your local port (/v1).
+
+```bash
+k8sgpt auth add --backend openai --model qwen2.5 --baseurl http://localhost:11434/v1
+```
+💡 Note: When you execute this command, K8sGPT might ask you to input an OpenAI API token. 
+Because you are hitting your local machine, just press Enter (leave it blank) or type a dummy string like local-key.
+
+Set it as your default:
+```bash
+k8sgpt auth default --provider openai
+```
+#Test and Run Analysis
+```bash
+kubectl run brokenpod --image=nginx:unknown_version
+```
+
+
+```bash
+k8sgpt analyze --explain -i pod/my-broken-pod
+```
+output:
+```
+W0516 11:49:36.476308   80656 warnings.go:70] v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+ 100% |████████████████████████████████████████████████████████████████| (1/1, 634 it/s)        
+AI Provider: openai
+
+0: Pod default/brokenpod()
+- Error: Back-off pulling image "nginx:unknown_version": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/nginx:unknown_version": failed to resolve reference "docker.io/library/nginx:unknown_version": docker.io/library/nginx:unknown_version: not found
+Error: Failed to pull image "nginx:unknown_version" because it was not found.
+Solution: Step 1: Verify the correct image name and tag. Step 2: Pull the image manually using `docker pull nginx:<correct_tag>` before deploying. Step 3: Check Dockerhub for available tags of nginx.
+
+Interactive mode enabled [type exit to close.]
+Input text: Give me kubectl command to fix the broken pod 
+
+To fix the broken pod, you need to follow the steps outlined in the solution:
+
+1. **Verify the correct image name and tag**: Ensure that the image name and tag are correctly specified.
+
+2. **Pull the image manually using `docker pull nginx:<correct_tag>` before deploying**:
+   - Identify the correct tag for the `nginx` image from Docker Hub or wherever your images are stored.
+   - Run the command to pull the correct image version, e.g., `docker pull nginx:latest`.
+
+3. **Check Dockerhub for available tags of nginx**: Verify which tags are available for the `nginx` image.
+
+Once you have identified the correct tag and pulled the image, you can use the following `kubectl` commands to fix the pod:
+
+1. **Delete the broken pod**:
+   ```sh
+   kubectl delete pod/brokenpod -n default
+   ```
+
+2. **Deploy the pod again with the correct image tag** (assuming your deployment or pod definition uses a specific name and namespace):
+   ```sh
+   kubectl apply -f <your-deployment-or-pod-definition-file.yaml>
+   ```
+
+Here is an example of how you might do this in practice:
+
+1. Identify the correct tag for `nginx`:
+   ```sh
+   docker pull nginx:latest  # or any other appropriate tag
+   ```
+
+2. Delete the broken pod:
+   ```sh
+   kubectl delete pod/brokenpod -n default
+   ```
+
+3. Apply the updated deployment or pod definition file (assuming you have a YAML file with the correct image tag):
+   ```sh
+   kubectl apply -f <path-to-your-deployment-or-pod-definition-file.yaml>
+   ```
+
+If your deployment is defined in a YAML file, ensure that it uses the correct image tag. For example:
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brokenpod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest  # Ensure this is the correct tag
+```
+
+After making sure your deployment file uses the correct image tag, 
+apply it using `kubectl apply -f <your-deployment-file.yaml>` to redeploy the pod with the correct image.
+

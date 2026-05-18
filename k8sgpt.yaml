@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: K8sGPT
+metadata:
+  name: k8sgpt
+spec:
+  backend: openai
+  model: gpt-3.5-turbo
+  baseURL: https://api.openai.com/v1
+  secretRef:
+    name: k8sgpt-secret
+  analysis:
+    interval: 5m
+    namespace: k8sgpt

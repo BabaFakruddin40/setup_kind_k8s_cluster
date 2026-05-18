@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brokenpod
+spec:
+       replicas: 1
+       selector:
+         matchLabels:
+           app: to-nowhere
+       template:
+         metadata:
+           labels:
+             app: to-nowhere
+         spec:
+           containers:
+           - name: nginx
+             image: nginx:latest
+             ports:
+             - containerPort: 80
