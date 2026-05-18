@@ -1,0 +1,115 @@
+name: ❓ Question / Support
+description: Ask a question or request help
+title: "[QUESTION] "
+labels: ["question", "support"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your question! Please provide detailed information to help us assist you.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What would you like to know?
+      placeholder: |
+        I'm trying to...
+        I need help with...
+        How do I...?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      description: What area is your question about?
+      options:
+        - Setup/Installation
+        - Configuration
+        - Usage/How-to
+        - Troubleshooting
+        - Ollama Integration
+        - OpenAI Integration
+        - Claude Integration
+        - KinD Cluster
+        - K8sGPT/K8sAgent
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Provide relevant context about your situation
+      placeholder: |
+        - What were you trying to do?
+        - What have you already tried?
+        - What documentation have you reviewed?
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment Details
+      description: System and version information
+      placeholder: |
+        - OS: Ubuntu 22.04
+        - Docker version: 24.0
+        - kubectl version: 1.27
+        - K8sGPT version: (if applicable)
+        - Ollama version: (if using Ollama)
+    validations:
+      required: true
+
+  - type: textarea
+    id: error
+    attributes:
+      label: Error Messages or Logs
+      description: Any error output or logs
+      placeholder: |
+        ```
+        Paste any error messages or relevant logs here...
+        ```
+      render: bash
+    validations:
+      required: false
+
+  - type: textarea
+    id: research
+    attributes:
+      label: Research Done
+      description: What have you already searched or tried?
+      placeholder: |
+        - Checked README section...
+        - Searched for similar issues...
+        - Reviewed documentation on...
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Information
+      description: Any other relevant details
+      placeholder: Screenshots, configuration files, links, etc.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Verification
+      options:
+        - label: I've searched existing issues for similar questions
+          required: true
+        - label: I've reviewed the relevant documentation
+          required: true
+        - label: I've provided enough information to help
+          required: true
